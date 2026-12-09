@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gudangin</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: kolom aplikasi ponsel di tengah, navigasi bawah tetap, kartu putih di atas latar abu kebiruan */
+:root{
+  --bg:#F4F7FB; --surface:#FFFFFF; --fg:#0B2545; --muted:#4A5773; --line:#C9D4E5; --soft:#E3EAF5;
+  --accent:#1D5FD1; --accent-fg:#FFFFFF; --link:#1D5FD1; --accent-soft:#E8F0FD; --tile:#D6E3F8;
+  --good:#0B6B5C; --good-bg:#D9F3EE; --bad:#B4411F; --bad-bg:#FBE6DE; --warn:#F2A154;
+  --navy:#0B2545; --navy-fg:#FFFFFF; --navy-muted:#B9C7E0;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1424; --surface:#12213A; --fg:#EAF0FB; --muted:#A3B3CF; --line:#2F4468; --soft:#1B2C49;
+    --accent:#2B6CDE; --accent-fg:#FFFFFF; --link:#86B2FF; --accent-soft:#16294A; --tile:#1B3560;
+    --good:#5FD6BF; --good-bg:#0F3A35; --bad:#FF9B7A; --bad-bg:#40201A; --warn:#F2A154;
+    --navy:#17305A; --navy-fg:#FFFFFF; --navy-muted:#B9C7E0; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1424; --surface:#12213A; --fg:#EAF0FB; --muted:#A3B3CF; --line:#2F4468; --soft:#1B2C49;
+  --accent:#2B6CDE; --accent-fg:#FFFFFF; --link:#86B2FF; --accent-soft:#16294A; --tile:#1B3560;
+  --good:#5FD6BF; --good-bg:#0F3A35; --bad:#FF9B7A; --bad-bg:#40201A; --warn:#F2A154;
+  --navy:#17305A; --navy-fg:#FFFFFF; --navy-muted:#B9C7E0; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.45;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+#app{max-width:440px;margin:0 auto;padding-block:28px 120px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.muted{color:var(--muted)}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent-fg)}
+.auth{display:flex;flex-direction:column;gap:20px;padding-top:12px}
+.auth h1{font-size:30px;line-height:1.15;font-weight:800;text-wrap:balance}
+.seg{display:flex;padding:4px;background:var(--soft);border-radius:12px;gap:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--fg);font-weight:700}
+form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600}
+input[type=text],input[type=email],input[type=password],input[type=search]{
+  height:52px;width:100%;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg)}
+.btn{min-height:52px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-fg);font-weight:700;font-size:16px;padding:0 20px;width:100%}
+.btn.sec{background:transparent;color:var(--fg);border:1.5px solid var(--fg)}
+.btn.sm{min-height:44px;font-size:14px;border-radius:10px;width:auto;padding:0 16px}
+.btn.dark{background:var(--navy);color:var(--navy-fg)}
+.btn:disabled{opacity:.6;cursor:default}
+.err{color:var(--bad);font-size:13px;font-weight:600;min-height:0}
+.err:empty{display:none}
+.note{font-size:12px;color:var(--muted)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h2{font-size:26px;font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--surface);font-size:13px;font-weight:700}
+.srch{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted)}
+.srch input{border:0;height:100%;padding:0;background:transparent;outline:0;flex:1;min-width:0;color:var(--fg)}
+.srch:focus-within{outline:3px solid var(--link);outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--surface);font-size:13px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:700}
+.card{background:var(--surface);border:1.5px solid var(--soft);border-radius:18px;overflow:hidden;min-width:0}
+.card .pad{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.tile{height:84px;background:var(--tile);display:flex;align-items:center;justify-content:center;color:var(--link)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.name{font-size:16px;font-weight:700}
+.badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--good-bg);color:var(--good);white-space:nowrap}
+.badge.off{background:var(--soft);color:var(--muted)}
+.loc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.fac{display:flex;gap:6px;flex-wrap:wrap}
+.fac span{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--link)}
+.price{font-size:17px;font-weight:800;color:var(--link)}
+.price small{font-size:12px;font-weight:500;color:var(--muted)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface);border-radius:16px;border:1.5px dashed var(--line);display:flex;flex-direction:column;gap:12px;align-items:center}
+.wallet{background:var(--navy);color:var(--navy-fg);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:6px}
+.wallet small{color:var(--navy-muted);font-size:13px}
+.wallet strong{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+.amts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.amts button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;font-variant-numeric:tabular-nums}
+.amts button[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);color:var(--link);font-weight:700}
+.methods{background:var(--surface);border:1.5px solid var(--line);border-radius:14px}
+.methods label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 16px;font-weight:600;cursor:pointer}
+.methods label+label{border-top:1px solid var(--soft)}
+.methods input{accent-color:var(--accent);width:20px;height:20px}
+h3.sec{font-size:14px;font-weight:700}
+.hist{display:flex;flex-direction:column;background:var(--surface);border-radius:14px}
+.hist .h{display:flex;justify-content:space-between;gap:12px;padding:12px 16px}
+.hist .h+.h{border-top:1px solid var(--soft)}
+.hist b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.in{color:var(--good)} .out{color:var(--bad)}
+.chatbar{display:flex;align-items:center;gap:12px}
+.back{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--tile);color:var(--link);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
+.offer{border:1.5px solid var(--accent);background:var(--surface);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.offer .l{font-size:12px;font-weight:700;color:var(--link);letter-spacing:.06em;text-transform:uppercase}
+.offer .kv{display:flex;justify-content:space-between;font-size:14px;gap:12px}
+.offer .kv span:first-child{color:var(--muted)}
+.msgs{display:flex;flex-direction:column;gap:10px;min-height:120px}
+.m{max-width:82%;padding:11px 14px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.m.o{align-self:flex-start;background:var(--surface);border-radius:4px 16px 16px 16px}
+.m.u{align-self:flex-end;background:var(--accent);color:var(--accent-fg);border-radius:16px 4px 16px 16px}
+.m.s{align-self:center;background:var(--good-bg);color:var(--good);border-radius:10px;font-weight:600;font-size:13px;max-width:100%}
+.m time{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.sendrow{display:flex;flex-direction:row;gap:10px;align-items:center}
+.sendrow input{border-radius:24px;flex:1;min-width:0}
+.send{width:52px;height:52px;border-radius:50%;border:0;background:var(--navy);color:var(--navy-fg);display:flex;align-items:center;justify-content:center;flex:none}
+.live{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:14px;background:var(--good-bg);color:var(--good);font-size:12px;font-weight:700;white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.live.paused{background:var(--soft);color:var(--muted)}
+.live.paused i{background:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.live:not(.paused) i{animation:pulse 1.6s ease-in-out infinite}}
+@keyframes pulse{50%{opacity:.25}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles div{background:var(--surface);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tiles small{font-size:11px;font-weight:600;color:var(--muted)}
+.tiles b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.chart{background:var(--surface);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chart svg{width:100%;height:auto;display:block}
+.bin{fill:var(--accent)} .bout{fill:var(--warn)} .axis{fill:var(--muted);font-size:10px;font-family:var(--font)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.items{display:flex;flex-direction:column;background:var(--surface);border-radius:14px}
+.item{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;align-items:center}
+.item+.item{border-top:1px solid var(--soft)}
+.item small{display:block;font-size:12px;color:var(--muted)}
+.item .q{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;font-size:15px}
+.chatrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--soft);border-radius:16px;padding:12px 14px;min-height:64px}
+.chatrow span.t{min-width:0;flex:1}
+.chatrow small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--soft);padding:0 max(16px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));z-index:5}
+nav .in2{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{min-height:64px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+nav button[aria-current="page"]{color:var(--link);font-weight:700}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--navy-fg);padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;max-width:min(400px,calc(100vw - 32px));z-index:9}
+#toast:empty{display:none}
+.stok-head{display:flex;flex-direction:column;gap:2px}
+.small{font-size:13px}
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" hidden><div class="in2" id="navin"></div></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var rp=function(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')};
+var rnd=function(a,b){return a+Math.floor(Math.random()*(b-a+1))};
+var clock=function(){return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(/\./g,':')};
+var KEY='gudangin-contoh-v1';
+
+var WH=[
+ {id:1,name:'Gudang Arjosari Logistik',area:'Blimbing, Malang',size:120,type:'Kering',price:4500000,owner:'Pak Hendra',fac:['Rak 4 tingkat','Akses forklift','CCTV 24 jam']},
+ {id:2,name:'Gudang Singosari Cold Store',area:'Singosari, Malang',size:80,type:'Pendingin',price:7800000,owner:'Bu Ratna',fac:['Suhu 2-8°C','Genset cadangan','Rak stainless']},
+ {id:3,name:'Gudang Kepanjen Mandiri',area:'Kepanjen, Malang',size:200,type:'Kering',price:6200000,owner:'Pak Yusuf',fac:['Dock loading','Parkir truk','Listrik 3 fase']},
+ {id:4,name:'Gudang Lawang Transit',area:'Lawang, Malang',size:60,type:'Kering',price:2900000,owner:'Bu Sari',fac:['Rak 3 tingkat','Akses 24 jam']},
+ {id:5,name:'Gudang Pakis Fresh',area:'Pakis, Malang',size:100,type:'Pendingin',price:8900000,owner:'Pak Dimas',fac:['Suhu -18°C','Area bongkar muat','Catatan suhu harian']},
+ {id:6,name:'Gudang Sukun Grosir',area:'Sukun, Malang',size:150,type:'Kering',price:5300000,owner:'Bu Wati',fac:['Rak palet','Akses forklift','Satpam']}
+];
+var POOL={Kering:['Beras premium 5 kg','Minyak goreng 2 L','Gula pasir 1 kg','Tepung terigu 1 kg','Mi instan (dus)','Air mineral (dus)'],
+          Pendingin:['Ayam beku 1 kg','Fillet ikan 500 g','Es krim (dus)','Sosis sapi 500 g','Nugget 1 kg']};
+var DAYS=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+
+var ICON={
+ box:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+ chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/>',
+ wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>',
+ pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ back:'<path d="M15 18l-6-6 6-6"/>',
+ send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>'
+};
+var ico=function(n,s){s=s||22;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[n]+'</svg>'};
+var getWh=function(id){return WH.filter(function(w){return w.id===id})[0]};
+
+function blank(){return {user:null,saldo:0,rentals:[],history:[],chats:{},tab:'cari',wh:null}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);var b=blank();for(var k in b){if(o[k]!==undefined)b[k]=o[k]}b.tab='cari';b.wh=null;return b}}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var S=load();
+var T={mode:'login',filter:'Semua',q:'',months:3,amt:1000000,method:'Transfer bank',paused:false,sel:0,busy:false,rentErr:'',draft:''};
+
+function toast(t){var el=$('#toast');el.textContent=t;clearTimeout(toast.h);toast.h=setTimeout(function(){el.textContent=''},3200)}
+
+/* ---------- tampilan ---------- */
+function authHTML(){
+ var reg=T.mode==='register';
+ return '<section class="auth"><div class="brand"><span class="logo">'+ico('box',24)+'</span>Gudangin</div>'+
+ '<h1>Sewa gudang, pantau stok dari mana saja</h1>'+
+ '<p class="muted">Temukan gudang yang pas untuk persediaan Anda, lalu lihat barang masuk dan keluar secara real time.</p>'+
+ '<div class="seg" role="tablist"><button type="button" role="tab" aria-selected="'+(!reg)+'" data-act="mode" data-v="login">Masuk</button>'+
+ '<button type="button" role="tab" aria-selected="'+reg+'" data-act="mode" data-v="register">Daftar</button></div>'+
+ '<form id="authForm" novalidate>'+
+ (reg?'<div class="field"><label for="nm">Nama</label><input id="nm" type="text" autocomplete="name" placeholder="Nama Anda"></div>':'')+
+ '<div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="email" placeholder="nama@perusahaan.com"></div>'+
+ '<div class="field"><label for="pw">Kata sandi</label><input id="pw" type="password" autocomplete="'+(reg?'new-password':'current-password')+'" placeholder="Minimal 8 karakter"></div>'+
+ '<p class="err" id="err" role="alert"></p>'+
+ '<button class="btn" type="submit">'+(reg?'Daftar':'Masuk')+'</button></form>'+
+ '<p class="note">Ini versi contoh. Masukkan email dan kata sandi apa saja. Data hanya tersimpan di peramban Anda dan pembayaran hanya simulasi.</p></section>';
+}
+function whCard(w){
+ var rented=S.rentals.some(function(r){return r.whId===w.id});
+ return '<article class="card"><div class="tile">'+ico('box',38)+'</div><div class="pad">'+
+ '<div class="row"><h3 class="name">'+esc(w.name)+'</h3><span class="badge'+(rented?'':'')+'">'+(rented?'Anda sewa':w.type)+'</span></div>'+
+ '<div class="loc">'+ico('pin',16)+'<span>'+esc(w.area)+' · '+w.size+' m²</span></div>'+
+ '<div class="fac">'+w.fac.map(function(f){return '<span>'+esc(f)+'</span>'}).join('')+'</div>'+
+ '<div class="row"><span class="price">'+rp(w.price)+'<small> / bulan</small></span>'+
+ '<button class="btn sm dark" data-act="chat" data-v="'+w.id+'">Chat pemilik</button></div></div></article>';
+}
+function listHTML(){
+ var q=T.q.trim().toLowerCase();
+ var r=WH.filter(function(w){return (T.filter==='Semua'||w.type===T.filter)&&(!q||(w.name+' '+w.area).toLowerCase().indexOf(q)>-1)});
+ return r.length?r.map(whCard).join(''):'<p class="empty">Tidak ada gudang yang cocok. Coba kata kunci atau filter lain.</p>';
+}
+function cariHTML(){
+ return '<header class="top"><h2>Cari gudang</h2><button class="pill" data-act="tab" data-v="dompet" aria-label="Saldo, buka dompet">'+ico('wallet',18)+rp(S.saldo)+'</button></header>'+
+ '<label class="srch">'+ico('search')+'<input id="q" type="search" placeholder="Nama atau kawasan gudang" aria-label="Cari gudang" value="'+esc(T.q)+'"></label>'+
+ '<div class="chips">'+['Semua','Kering','Pendingin'].map(function(f){return '<button class="chip" data-act="filter" data-v="'+f+'" aria-pressed="'+(T.filter===f)+'">'+f+'</button>'}).join('')+'</div>'+
+ '<div id="list" style="display:flex;flex-direction:column;gap:14px">'+listHTML()+'</div>'+
+ '<p class="note">Gudang dan harga di atas adalah data contoh.</p>';
+}
+function msgHTML(m){
+ if(m.k==='s')return '<div class="m s">'+esc(m.x)+'</div>';
+ return '<div class="m '+m.k+'">'+esc(m.x)+'<time>'+esc(m.t)+'</time></div>';
+}
+function chatListHTML(){
+ var ids=Object.keys(S.chats).filter(function(k){return S.chats[k].length});
+ var h='<header class="top"><h2>Chat</h2></header>';
+ if(!ids.length)return h+'<div class="empty"><p>Belum ada percakapan. Pilih gudang, lalu tekan Chat pemilik.</p><button class="btn sm" data-act="tab" data-v="cari">Cari gudang</button></div>';
+ return h+ids.map(function(id){var w=getWh(+id),m=S.chats[id],last=m[m.length-1];
+  return '<button class="chatrow" data-act="chat" data-v="'+id+'"><span class="avatar">'+esc(w.owner.split(' ')[1][0])+'</span><span class="t"><b>'+esc(w.name)+'</b><small>'+esc(last.x)+'</small></span></button>'}).join('');
+}
+function chatHTML(id){
+ var w=getWh(id),r=S.rentals.filter(function(x){return x.whId===id})[0],tot=w.price*T.months;
+ var offer;
+ if(r){offer='<div class="offer"><span class="l">Sewa aktif</span><p class="small">Sewa gudang ini aktif sampai '+fdate(r.end)+'.</p><button class="btn" data-act="tab" data-v="stok">Lihat stok</button></div>'}
+ else{offer='<div class="offer"><span class="l">Penawaran sewa</span>'+
+  '<div class="kv"><span>Luas</span><b>'+w.size+' m²</b></div><div class="kv"><span>Harga per bulan</span><b>'+rp(w.price)+'</b></div>'+
+  '<div class="chips" role="group" aria-label="Durasi sewa">'+[1,3,6].map(function(m){return '<button class="chip" data-act="months" data-v="'+m+'" aria-pressed="'+(T.months===m)+'">'+m+' bulan</button>'}).join('')+'</div>'+
+  '<div class="kv" style="font-size:16px"><span>Total</span><b id="tot">'+rp(tot)+'</b></div>'+
+  '<p class="err" id="rerr" role="alert">'+esc(T.rentErr)+'</p>'+
+  '<div class="row" style="gap:10px"><button class="btn" data-act="rent">Sewa dengan saldo</button></div>'+
+  '<p class="note">Saldo Anda: '+rp(S.saldo)+'. <button class="pill" style="min-height:44px;border:0;background:none;color:var(--link);padding:0 4px" data-act="tab" data-v="dompet">Isi saldo</button></p></div>'}
+ return '<div class="chatbar"><button class="back" data-act="back" aria-label="Kembali">'+ico('back')+'</button><span class="avatar">'+esc(w.owner.split(' ')[1][0])+'</span>'+
+  '<div style="min-width:0"><b>'+esc(w.name)+'</b><div class="small muted">Pemilik: '+esc(w.owner)+'</div></div></div>'+
+  offer+'<div class="msgs" id="msgs">'+(S.chats[id]||[]).map(msgHTML).join('')+'</div>'+
+  '<form id="chatForm" class="sendrow" novalidate><input id="msg" type="text" placeholder="Tulis pesan" aria-label="Tulis pesan" autocomplete="off" value="'+esc(T.draft)+'"><button class="send" type="submit" aria-label="Kirim pesan">'+ico('send',20)+'</button></form>';
+}
+function fdate(t){return new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+function chartSVG(r){
+ var wk=r.week.concat([{m:r.masuk,k:r.keluar}]);
+ var max=Math.max.apply(null,wk.map(function(d){return Math.max(d.m,d.k)}))||1;
+ var g=300/7,h=70,out='';
+ var today=new Date().getDay();
+ wk.forEach(function(d,i){
+  var x=i*g,hm=d.m/max*h,hk=d.k/max*h,day=DAYS[(today-(6-i)+14)%7];
+  out+='<rect class="bin" x="'+(x+6)+'" y="'+(80-hm)+'" width="14" height="'+hm+'" rx="3"/><rect class="bout" x="'+(x+22)+'" y="'+(80-hk)+'" width="14" height="'+hk+'" rx="3"/>'+
+  '<text class="axis" x="'+(x+21)+'" y="95" text-anchor="middle">'+(i===6?'Hari ini':day)+'</text>';
+ });
+ return '<svg viewBox="0 0 300 100" role="img" aria-label="Grafik batang barang masuk dan keluar selama tujuh hari terakhir, termasuk hari ini">'+out+'</svg>';
+}
+function stokHTML(){
+ var head='<header class="top"><h2>Stok</h2></header>';
+ if(!S.rentals.length)return head+'<div class="empty"><p>Belum ada gudang yang Anda sewa. Setelah menyewa, jumlah barang di dalamnya tampil di sini.</p><button class="btn sm" data-act="tab" data-v="cari">Cari gudang</button></div>';
+ if(T.sel>=S.rentals.length)T.sel=0;
+ var r=S.rentals[T.sel],w=getWh(r.whId);
+ var total=r.items.reduce(function(a,i){return a+i.q},0);
+ var tabs=S.rentals.length>1?'<div class="chips">'+S.rentals.map(function(x,i){return '<button class="chip" data-act="sel" data-v="'+i+'" aria-pressed="'+(i===T.sel)+'">'+esc(getWh(x.whId).name.replace('Gudang ',''))+'</button>'}).join('')+'</div>':'';
+ return head+tabs+
+ '<div class="row"><div class="stok-head"><h3 class="name" style="font-size:20px">'+esc(w.name)+'</h3><span class="small muted">Sewa aktif sampai '+fdate(r.end)+'</span></div>'+
+ '<span class="live'+(T.paused?' paused':'')+'"><i></i>'+(T.paused?'Dijeda':'Live')+'</span></div>'+
+ '<div class="tiles"><div><small>Total barang</small><b>'+total.toLocaleString('id-ID')+'</b></div><div><small>Masuk hari ini</small><b class="in">+'+r.masuk+'</b></div><div><small>Keluar hari ini</small><b class="out">-'+r.keluar+'</b></div></div>'+
+ '<div class="chart"><h3 class="sec">Pergerakan 7 hari terakhir</h3>'+chartSVG(r)+'<div class="legend"><span><i style="background:var(--accent)"></i>Masuk</span><span><i style="background:var(--warn)"></i>Keluar</span></div></div>'+
+ '<h3 class="sec">Daftar barang</h3><div class="items">'+r.items.map(function(i){return '<div class="item"><div><b>'+esc(i.n)+'</b><small>'+esc(i.rak)+'</small></div><div class="q">'+i.q.toLocaleString('id-ID')+'</div></div>'}).join('')+'</div>'+
+ '<h3 class="sec">Aktivitas terbaru</h3><div class="items">'+(r.log.length?r.log.slice(0,6).map(function(l){return '<div class="item"><div><b>'+esc(l.n)+'</b><small>'+esc(l.t)+'</small></div><div class="q '+(l.d>0?'in':'out')+'">'+(l.d>0?'+':'')+l.d+'</div></div>'}).join(''):'<div class="item"><small>Menunggu pergerakan barang pertama.</small></div>')+'</div>'+
+ '<button class="btn sec" data-act="pause">'+(T.paused?'Lanjutkan simulasi':'Jeda simulasi')+'</button>'+
+ '<p class="note">Pergerakan barang di sini disimulasikan untuk contoh. Di aplikasi sungguhan, datanya dicatat petugas gudang lewat aplikasi atau pemindaian kode QR.</p>';
+}
+function dompetHTML(){
+ var amts=[500000,1000000,2500000,5000000];
+ return '<header class="top"><h2>Dompet</h2></header>'+
+ '<div class="wallet"><small>Saldo Gudangin</small><strong>'+rp(S.saldo)+'</strong><small>Dipakai untuk membayar sewa gudang</small></div>'+
+ '<h3 class="sec">Pilih nominal</h3><div class="amts">'+amts.map(function(a){return '<button data-act="amt" data-v="'+a+'" aria-pressed="'+(T.amt===a)+'">'+rp(a)+'</button>'}).join('')+'</div>'+
+ '<div class="field"><label for="amt">Atau ketik nominal lain</label><input id="amt" type="text" inputmode="numeric" placeholder="Contoh: 750000" autocomplete="off"></div>'+
+ '<h3 class="sec">Metode pembayaran</h3><div class="methods" role="radiogroup" aria-label="Metode pembayaran">'+
+ ['Transfer bank','QRIS','E-wallet'].map(function(m){return '<label><span>'+m+'</span><input type="radio" name="mt" value="'+m+'"'+(T.method===m?' checked':'')+'></label>'}).join('')+'</div>'+
+ '<p class="err" id="terr" role="alert"></p>'+
+ '<button class="btn" id="topBtn" data-act="topup"'+(T.busy?' disabled':'')+'>'+(T.busy?'Memproses':'Isi saldo '+rp(T.amt))+'</button>'+
+ '<p class="note">Simulasi: tidak ada uang sungguhan yang berpindah.</p>'+
+ '<h3 class="sec">Riwayat</h3>'+(S.history.length?'<div class="hist">'+S.history.slice(0,8).map(function(h){return '<div class="h"><span>'+esc(h.d)+'<br><small class="muted">'+fdate(h.t)+'</small></span><b class="'+(h.a>0?'in':'out')+'">'+(h.a>0?'+':'-')+rp(Math.abs(h.a))+'</b></div>'}).join('')+'</div>':'<p class="empty">Belum ada transaksi.</p>')+
+ '<button class="btn sec" data-act="logout">Keluar dari akun ('+esc(S.user.name)+')</button>';
+}
+function mainHTML(){
+ if(!S.user)return authHTML();
+ if(S.tab==='cari')return cariHTML();
+ if(S.tab==='chat')return S.wh?chatHTML(S.wh):chatListHTML();
+ if(S.tab==='stok')return stokHTML();
+ return dompetHTML();
+}
+function navHTML(){
+ var t=[['cari','Cari','search'],['stok','Stok','box'],['chat','Chat','chat'],['dompet','Dompet','wallet']];
+ return t.map(function(x){return '<button data-act="tab" data-v="'+x[0]+'"'+(S.tab===x[0]?' aria-current="page"':'')+'>'+ico(x[2],24)+x[1]+'</button>'}).join('');
+}
+function render(){
+ $('#app').innerHTML=mainHTML();
+ $('#nav').hidden=!S.user;
+ $('#navin').innerHTML=S.user?navHTML():'';
+ var m=$('#msgs');if(m)m.scrollIntoView({block:'end'});
+}
+
+/* ---------- logika ---------- */
+function newRental(w,months){
+ var pool=POOL[w.type].slice(),items=[],raks=['A1','A2','B1','B2'];
+ for(var i=0;i<4;i++){items.push({n:pool.splice(rnd(0,pool.length-1),1)[0],q:rnd(80,400),rak:'Rak '+raks[i]})}
+ var wk=[];for(i=0;i<6;i++)wk.push({m:rnd(40,200),k:rnd(20,150)});
+ var end=new Date();end.setMonth(end.getMonth()+months);
+ return {whId:w.id,months:months,end:end.getTime(),items:items,week:wk,masuk:0,keluar:0,log:[]};
+}
+function pushMsg(id,m){(S.chats[id]=S.chats[id]||[]).push(m);}
+function addLive(id,m){pushMsg(id,m);save();var box=$('#msgs');if(box&&S.tab==='chat'&&S.wh===id){box.insertAdjacentHTML('beforeend',msgHTML(m));box.lastElementChild.scrollIntoView({block:'end'})}}
+function ownerReply(w,txt){
+ var t=txt.toLowerCase();
+ if(/harga|biaya|berapa|bayar/.test(t))return 'Harga sewa '+rp(w.price)+' per bulan untuk '+w.size+' m². Durasi bisa 1, 3, atau 6 bulan.';
+ if(/rak|forklift|fasilitas|akses|cctv|suhu|listrik|parkir/.test(t))return 'Fasilitas yang tersedia: '+w.fac.join(', ')+'.';
+ if(/survei|lihat|kunjung|lokasi|alamat/.test(t))return 'Boleh survei lokasi di '+w.area+'. Kabari kami hari dan jam yang Anda inginkan.';
+ return 'Baik. Kalau sudah cocok, pilih durasi lalu tekan "Sewa dengan saldo" di atas.';
+}
+function openChat(id){
+ S.tab='chat';S.wh=id;T.rentErr='';T.draft='';
+ if(!(S.chats[id]||[]).length){var w=getWh(id);pushMsg(id,{k:'o',x:'Selamat datang di '+w.name+'. Ada yang bisa kami bantu?',t:clock().slice(0,5)});}
+ save();render();
+}
+function sendMsg(){
+ var inp=$('#msg'),v=inp.value.trim();if(!v)return;
+ var id=S.wh,w=getWh(id);inp.value='';T.draft='';
+ addLive(id,{k:'u',x:v,t:clock().slice(0,5)});
+ setTimeout(function(){addLive(id,{k:'o',x:ownerReply(w,v),t:clock().slice(0,5)})},900);
+}
+function rent(){
+ var w=getWh(S.wh),total=w.price*T.months;
+ if(S.saldo<total){T.rentErr='Saldo kurang '+rp(total-S.saldo)+'. Isi saldo dulu di menu Dompet.';var e=$('#rerr');if(e)e.textContent=T.rentErr;return}
+ S.saldo-=total;
+ S.history.unshift({t:Date.now(),d:'Sewa '+w.name+' ('+T.months+' bulan)',a:-total});
+ S.rentals.push(newRental(w,T.months));T.sel=S.rentals.length-1;T.rentErr='';
+ pushMsg(w.id,{k:'s',x:'Sewa '+T.months+' bulan dibayar: '+rp(total)});
+ save();S.tab='stok';S.wh=null;render();toast('Sewa aktif. Stok gudang sudah bisa dipantau.');
+}
+function topup(){
+ var e=$('#terr');
+ if(!(T.amt>=10000&&T.amt<=50000000)){e.textContent='Nominal harus antara Rp 10.000 dan Rp 50.000.000.';return}
+ e.textContent='';T.busy=true;render();
+ setTimeout(function(){
+  S.saldo+=T.amt;S.history.unshift({t:Date.now(),d:'Isi saldo via '+T.method,a:T.amt});
+  T.busy=false;save();render();toast('Saldo bertambah '+rp(T.amt));
+ },800);
+}
+function doAuth(f){
+ var reg=T.mode==='register',nm=reg?f.nm.value.trim():'',em=f.em.value.trim(),pw=f.pw.value,err='';
+ if(reg&&!nm)err='Isi nama Anda.';
+ else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))err='Format email belum benar. Contoh: nama@perusahaan.com';
+ else if(pw.length<8)err='Kata sandi minimal 8 karakter.';
+ if(err){$('#err').textContent=err;return}
+ var name=nm||(S.user&&S.user.email===em?S.user.name:em.split('@')[0]);
+ S.user={name:name,email:em};S.tab='cari';S.wh=null;save();render();toast('Selamat datang, '+name.split(' ')[0]+'.');
+}
+function tick(){
+ if(document.hidden||T.paused||!S.rentals.length)return;
+ S.rentals.forEach(function(r){
+  var it=r.items[rnd(0,r.items.length-1)],d;
+  if(Math.random()<0.55||it.q<10){d=rnd(5,30);it.q+=d;r.masuk+=d}
+  else{d=Math.min(it.q,rnd(3,20));it.q-=d;r.keluar+=d;d=-d}
+  r.log.unshift({t:clock(),n:it.n,d:d});r.log=r.log.slice(0,20);
+ });
+ save();
+ if(S.user&&S.tab==='stok')$('#app').innerHTML=stokHTML();
+}
+setInterval(tick,3500);
+
+/* ---------- peristiwa ---------- */
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-act]');if(!b)return;
+ var a=b.dataset.act,v=b.dataset.v;
+ if(a==='mode'){T.mode=v;render()}
+ else if(a==='tab'){S.tab=v;S.wh=null;render();window.scrollTo(0,0)}
+ else if(a==='filter'){T.filter=v;render()}
+ else if(a==='chat'){openChat(+v);window.scrollTo(0,0)}
+ else if(a==='back'){S.wh=null;render()}
+ else if(a==='months'){T.months=+v;T.rentErr='';render()}
+ else if(a==='rent')rent();
+ else if(a==='amt'){T.amt=+v;render()}
+ else if(a==='topup')topup();
+ else if(a==='pause'){T.paused=!T.paused;render()}
+ else if(a==='sel'){T.sel=+v;render()}
+ else if(a==='logout'){S.user=null;S.tab='cari';S.wh=null;save();render()}
+});
+document.addEventListener('submit',function(e){
+ e.preventDefault();
+ if(e.target.id==='authForm')doAuth(e.target);
+ else if(e.target.id==='chatForm')sendMsg();
+});
+document.addEventListener('input',function(e){
+ var t=e.target;
+ if(t.id==='q'){T.q=t.value;$('#list').innerHTML=listHTML()}
+ else if(t.id==='msg')T.draft=t.value;
+ else if(t.id==='amt'){
+  var n=parseInt(t.value.replace(/\D/g,''),10)||0;T.amt=n;
+  var bt=$('#topBtn');if(bt)bt.textContent='Isi saldo '+rp(n);
+  document.querySelectorAll('.amts button').forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.v===n))});
+ }
+});
+document.addEventListener('change',function(e){if(e.target.name==='mt')T.method=e.target.value});
+
+render();
+})();
+</script>
+
+</body>
+</html>
